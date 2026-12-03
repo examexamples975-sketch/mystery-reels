@@ -1,0 +1,39 @@
+name: Setup Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Node.js 22 install karo
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Python 3.12 install karo
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ffmpeg install karo
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: faster-whisper install karo (word timings)
+        run: pip install faster-whisper
+
+      - name: Google Chrome check karo, na ho to install karo
+        run: |
+          if ! command -v google-chrome; then
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+          fi
+
+      - name: Sabke versions dikhao
+        run: |
+          node --version
+          ffmpeg -version | head -n 1
+          python --version
+          python -c "import faster_whisper; print('faster-whisper', faster_whisper.__version__)"
+          google-chrome --version
